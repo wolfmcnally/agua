@@ -1,0 +1,5 @@
+#!/bin/sh
+# Lint, format, type checks and tests.
+set -eu
+here=$(dirname "$0")
+for step in lint format typecheck test; do "$here/pnpm" run "$step"; done

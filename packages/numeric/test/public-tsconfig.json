@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "strict": true,
+    "skipLibCheck": false,
+    "lib": ["ES2022"],
+    "types": [],
+    "noEmit": true
+  },
+  "files": ["types.ts"]
+}

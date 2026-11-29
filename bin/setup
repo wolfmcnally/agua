@@ -1,0 +1,3 @@
+#!/bin/sh
+# Installs the locked dependencies.
+exec "$(dirname "$0")/pnpm" install --frozen-lockfile

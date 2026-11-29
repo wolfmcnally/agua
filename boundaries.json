@@ -1,0 +1,8 @@
+{
+  "zod": "4.1.5",
+  "packages": {
+    "@wolfmcnally/numeric": ["zod"],
+    "@wolfmcnally/color": ["@wolfmcnally/numeric", "zod"],
+    "@wolfmcnally/istring": ["zod"]
+  }
+}

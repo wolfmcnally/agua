@@ -1,0 +1,35 @@
+{
+  "name": "@wolfmcnally/color",
+  "version": "0.1.0",
+  "description": "Adaptive, interpolating color values.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p test/tsconfig.json --noEmit && tsc -p test/public-tsconfig.json",
+    "test": "tsc -p test/tsconfig.json && node --test \"build/test/**/*.test.js\""
+  },
+  "dependencies": {
+    "zod": "4.1.5"
+  },
+  "peerDependencies": {
+    "@wolfmcnally/numeric": "workspace:^"
+  },
+  "devDependencies": {
+    "@wolfmcnally/numeric": "workspace:*"
+  }
+}

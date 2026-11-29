@@ -1,0 +1,3 @@
+#!/bin/sh
+# Runs every package's tests, or only the packages containing the given paths (packages/<name>).
+exec "$(dirname "$0")/pnpm" test "$@"

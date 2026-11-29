@@ -1,0 +1,29 @@
+{
+  "schema": "agua.artifacts.v1",
+  "packages": [
+    {
+      "name": "@wolfmcnally/numeric",
+      "version": "0.1.0",
+      "file": "wolfmcnally-numeric-0.1.0.tgz",
+      "size": 4965,
+      "sha256": "b3c112f9b51987bf5a1ad721c06e80c1b08ff499cf710a1da5c6960744c86b39",
+      "integrity": "sha512-mmj8fh+F9HdSxSTmZCOBFKLeZf58Yl2FfUngJxJr0a6hJQ/bqIx/pwLeN7LdChHp+KzMASK4qT6sHKu0d6Z8Ug=="
+    },
+    {
+      "name": "@wolfmcnally/color",
+      "version": "0.1.0",
+      "file": "wolfmcnally-color-0.1.0.tgz",
+      "size": 14706,
+      "sha256": "fec4e3aa5f06adeea0c58f7c56f390bcfc101bcf047d8a6cc89d6c75d6ff77dd",
+      "integrity": "sha512-x3EczqQIC6xVB4yVfTY2Z1LRgO1qb1aWKEsoFTCM7+H5nNVD15l/9QxEHRUZXwWeEghe5KsvpIhluMhruAyK+A=="
+    },
+    {
+      "name": "@wolfmcnally/istring",
+      "version": "0.1.0",
+      "file": "wolfmcnally-istring-0.1.0.tgz",
+      "size": 6799,
+      "sha256": "0e29212d8480170538cd398c9ec3634dcc3b61315c63c9154a0c73abdbee9704",
+      "integrity": "sha512-veS7UXOQGBbHeDiLfbwGT54CKQ8HQRbs3dLFCQMBEfY4RFFua4a9ixJRwLWu8si+z5C0Jq6gqztoxAEyO1biQQ=="
+    }
+  ]
+}

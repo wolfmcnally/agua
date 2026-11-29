@@ -1,0 +1,28 @@
+[book]
+title = "💦 Agua"
+authors = ["Wolf McNally"]
+description = "Adaptive color values, localized strings and numeric helpers for TypeScript, each installable on its own."
+language = "en"
+src = "src"
+
+[build]
+build-dir = "../book"
+create-missing = false
+
+[preprocessor.admonish]
+command = "mdbook-admonish"
+assets_version = "3.0.3" # do not edit: managed by `mdbook-admonish install`
+on_failure = "bail"
+
+[output.html]
+site-url = "/"
+additional-css = ["mdbook-admonish.css"]
+
+[output.html.playground]
+runnable = false
+
+[output.html.search]
+enable = true
+
+[output.html.print]
+enable = true
