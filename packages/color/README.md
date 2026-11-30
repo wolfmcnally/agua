@@ -1,6 +1,6 @@
 # Color
 
-💦 Agua · by Wolf McNally · [View on GitHub](https://github.com/wolfmcnally/agua)
+💦 Agua · by Wolf McNally · [Handbook](https://wolfmcnally.github.io/agua/color.html) · [View on GitHub](https://github.com/wolfmcnally/agua)
 
 Interface code that supports light and dark modes needs colors that change with the mode, text colored for contrast with whatever background it lands on, and a single way to parse, serialize and interpolate colors. Color provides RGBA values, adaptive colors with light and dark forms, foreground colors that pick black or white text by contrast, and one parser and serializer for all of them.
 

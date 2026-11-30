@@ -1,6 +1,6 @@
 # Numeric
 
-💦 Agua · by Wolf McNally · [View on GitHub](https://github.com/wolfmcnally/agua)
+💦 Agua · by Wolf McNally · [Handbook](https://wolfmcnally.github.io/agua/numeric.html) · [View on GitHub](https://github.com/wolfmcnally/agua)
 
 Small numeric jobs (validating a number from untrusted input, mapping a value from one range to another, rounding for display) tend to be rewritten slightly differently in each package that needs them. Numeric provides one tested set: Zod schemas for number validation, range helpers, interpolation, bracketed bisection root finding, quantization, precision formatting, evenly spaced samples, and hexadecimal and percentage conversions.
 

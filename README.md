@@ -1,6 +1,6 @@
 # 💦 Agua
 
-by Wolf McNally · [View on GitHub](https://github.com/wolfmcnally/agua)
+by Wolf McNally · [Handbook](https://wolfmcnally.github.io/agua/) · [View on GitHub](https://github.com/wolfmcnally/agua)
 
 Programs that support light and dark modes, or several languages, keep needing the same values: a color that knows its light and dark forms and can be interpolated, and a string that carries its translations and resolves them for a locale predictably. Agua holds one implementation of each, as small TypeScript packages with no UI framework, DOM or application data in them, so a project installs exactly what it needs.
 
@@ -42,7 +42,13 @@ Run lint, format, type checks and tests:
 
 ## Reproduce the npm packages
 
-This rebuilds each package's tarball from source and checks that it is byte-for-byte the one recorded in `artifacts.json`, which holds each tarball's size, SHA-256 and npm integrity. It installs each into a fresh project and reads `zod` from the public registry.
+`artifacts.json` records the published 0.1.0 tarballs: each one's size, SHA-256 and npm integrity. To rebuild them from source and check them byte for byte, check out the 0.1.0 commit:
+
+```bash
+git checkout a0d0c033b9fd2b0b61d6cdc92217e6b5b8a4cfa3
+```
+
+Then run the qualification, which also installs each package into a fresh project and reads `zod` from the public registry:
 
 ```bash
 ./bin/pnpm run qualify --check

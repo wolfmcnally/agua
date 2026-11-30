@@ -1,6 +1,6 @@
 # IString
 
-💦 Agua · by Wolf McNally · [View on GitHub](https://github.com/wolfmcnally/agua)
+💦 Agua · by Wolf McNally · [Handbook](https://wolfmcnally.github.io/agua/istring.html) · [View on GitHub](https://github.com/wolfmcnally/agua)
 
 Text shown to people often needs several translations, a fallback when the requested one is missing, and a form that can be written in source, stored as JSON and read back without loss. IString is an immutable string holding one variant per locale and an optional description, with a compact literal format, JSON round-tripping and a fixed fallback order.
 
