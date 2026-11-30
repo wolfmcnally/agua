@@ -1,0 +1,53 @@
+# Builds the handbook in manual/ with pinned mdBook and mdbook-admonish and publishes it
+# to GitHub Pages at https://wolfmcnally.github.io/agua/.
+name: Pages
+
+on:
+  push:
+    branches: [master]
+    paths: [manual/**, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Install pinned mdBook 0.4.50 and mdbook-admonish 1.19.0
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/bin"
+          cd "$RUNNER_TEMP"
+          curl -fsSL -o mdbook.tgz https://github.com/rust-lang/mdBook/releases/download/v0.4.50/mdbook-v0.4.50-x86_64-unknown-linux-gnu.tar.gz
+          curl -fsSL -o admonish.tgz https://github.com/tommilligan/mdbook-admonish/releases/download/v1.19.0/mdbook-admonish-v1.19.0-x86_64-unknown-linux-gnu.tar.gz
+          printf '%s\n' \
+            "3ef89127718054bccdfda4c62c3cab644d645adc25b7010bc10af62686929fc4  mdbook.tgz" \
+            "05d22b1f7440f6190332d4ec65220fd11e2a623349c90643aa9a32626683883a  admonish.tgz" \
+            | sha256sum -c
+          tar -xzf mdbook.tgz -C bin
+          tar -xzf admonish.tgz -C bin
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - run: mdbook build manual
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: book
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

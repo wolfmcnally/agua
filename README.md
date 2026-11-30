@@ -18,7 +18,7 @@ npm install @wolfmcnally/istring
 npm install @wolfmcnally/color @wolfmcnally/numeric
 ```
 
-The packages are ES modules with TypeScript declarations. Version 0.1.0 is a preview: the API may change before 1.0. The handbook is in [`manual/`](manual/src/introduction.md).
+The packages are ES modules with TypeScript declarations. Version 0.1.0 is a preview: the API may change before 1.0. Read the [handbook](https://wolfmcnally.github.io/agua/); its source is in [`manual/`](manual/src/introduction.md).
 
 ## Work on the source
 
