@@ -24,6 +24,14 @@
       "size": 6799,
       "sha256": "0e29212d8480170538cd398c9ec3634dcc3b61315c63c9154a0c73abdbee9704",
       "integrity": "sha512-veS7UXOQGBbHeDiLfbwGT54CKQ8HQRbs3dLFCQMBEfY4RFFua4a9ixJRwLWu8si+z5C0Jq6gqztoxAEyO1biQQ=="
+    },
+    {
+      "name": "@wolfmcnally/ids",
+      "version": "0.1.0",
+      "file": "wolfmcnally-ids-0.1.0.tgz",
+      "size": 3975,
+      "sha256": "e1d3a55f14065ccc62fa32bc6dc46c6bacee2dfea5537cba9acd24c69cbcda22",
+      "integrity": "sha512-j94nM0bOvMXBUdEK/3o7mxAS6EAfpN1VPoWPOcSn0Gql+3ZuBgdmznw/YOnOmlwwi8ygtl6HUR/P6TcgkZqb7w=="
     }
   ]
 }

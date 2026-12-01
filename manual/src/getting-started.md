@@ -32,17 +32,20 @@ The qualification builds each package from clean output, packs it, installs it a
 ./bin/pnpm run qualify
 ```
 
-On success it prints `QUALIFY PASS` and leaves three tarballs in `.artifacts/`:
+On success it prints `QUALIFY PASS`, rewrites `artifacts.json` with what it built (keep that change out of commits unless you are preparing a release) and leaves the tarballs in `.artifacts/`:
 
 - `wolfmcnally-numeric-0.1.0.tgz`
 - `wolfmcnally-color-0.1.0.tgz`
 - `wolfmcnally-istring-0.1.0.tgz`
+- `wolfmcnally-ids-0.1.0.tgz`
 
-`artifacts.json` records each tarball's size, SHA-256 and npm integrity string. To rebuild the tarballs and confirm they match that record byte for byte, run:
+`artifacts.json` records each tarball's size, SHA-256 and npm integrity string: the published 0.1.0 tarballs of Numeric, Color and IString, and the IDs tarball built from this repository. Naming packages limits the qualification to them and leaves the other entries alone. To rebuild the IDs tarball and confirm it matches the record byte for byte, run:
 
 ```bash
-./bin/pnpm run qualify --check
+./bin/pnpm run qualify --check ids
 ```
+
+The repository's README explains how to reproduce the published tarballs.
 
 ## Use tarballs you built
 

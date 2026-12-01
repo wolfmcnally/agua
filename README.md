@@ -9,6 +9,7 @@ Programs that support light and dark modes, or several languages, keep needing t
 | [`@wolfmcnally/color`](packages/color/README.md) | RGBA colors, adaptive light/dark colors, contrast-chosen foreground colors, and one parser and serializer for them |
 | [`@wolfmcnally/istring`](packages/istring/README.md) | Strings with one variant per locale, a compact literal format, JSON round-tripping and a fixed fallback order |
 | [`@wolfmcnally/numeric`](packages/numeric/README.md) | Number-validation schemas, range mapping, interpolation, rounding and formatting; Color builds on it |
+| [`@wolfmcnally/ids`](packages/ids/README.md) | Random UUIDs and FUIDs, a compact alphanumeric form of the same 128 bits, with UUID and integer conversions; not yet on npm |
 
 ```bash
 npm install @wolfmcnally/istring

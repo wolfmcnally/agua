@@ -8,6 +8,8 @@
 // AGUA_PRIVATE_DENYLIST may name a file outside the tree, one term per line; members are
 // then scanned for those terms, case-insensitively and anywhere in the text, so scoped
 // names, paths and hash prefixes match. The list stays outside the repository.
+// Package names after the flags (for example `ids`) limit the install checks and the record
+// to those packages; every other package's entry in artifacts.json is kept as it is.
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
@@ -28,7 +30,9 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const record = join(root, "artifacts.json");
 const output = join(root, ".artifacts");
 const check = process.argv.includes("--check");
-const packages = ["numeric", "color", "istring"];
+const packages = ["numeric", "color", "istring", "ids"];
+const named = process.argv.slice(2).filter((a) => !a.startsWith("--"));
+const selected = named.length ? named : packages;
 const pnpm = process.env.npm_execpath;
 const npm = join(dirname(process.execPath), "npm");
 const tsc = join(root, "node_modules/.bin/tsc");
@@ -64,6 +68,8 @@ const sha = (bytes, algorithm, encoding) =>
   createHash(algorithm).update(bytes).digest(encoding);
 
 if (!pnpm) fail("run through pnpm: npm_execpath is not set");
+for (const name of selected)
+  if (!packages.includes(name)) fail(`unknown package: ${name}`);
 const denylistPath = process.env.AGUA_PRIVATE_DENYLIST;
 const denylist = denylistPath
   ? readFileSync(denylistPath, "utf8")
@@ -189,6 +195,7 @@ const tarball = (name) => artifacts[packages.indexOf(name)].path;
 const smoke = {
   numeric: `import { lerp } from "@wolfmcnally/numeric";\nconst value: number = lerp(0.25, [4, 12]);\nif (value !== 6) throw new Error("numeric smoke failed");\n`,
   color: `import { Color } from "@wolfmcnally/color";\nconst hex: string = Color.fromHsl(1.25, 1, 0.5).toHex();\nif (hex !== "#80ff00") throw new Error("color smoke failed: " + hex);\n`,
+  ids: `import { fuidToUuid, uuidToFuid } from "@wolfmcnally/ids";\nconst fuid = uuidToFuid("7b06fb9f-cb59-4c6d-a38c-028d27193acd");\nconst uuid: string = fuidToUuid(fuid);\nif (fuid !== "3k9FL4LZe71geQdbOyCvz3" || uuid !== "7b06fb9f-cb59-4c6d-a38c-028d27193acd") throw new Error("ids smoke failed");\n`,
   istring: `import { parseIStringLiteral } from "@wolfmcnally/istring";\nconst text: string = parseIStringLiteral("'Hello'~en-US 'Olá'~pt-BR").get("pt-BR");\nif (text !== "Olá") throw new Error("istring smoke failed");\n`,
 };
 const graphs = {
@@ -198,6 +205,9 @@ const graphs = {
     "@wolfmcnally/numeric": { zod: "4.1.5" },
   },
   istring: { "@wolfmcnally/istring": { zod: "4.1.5" } },
+  ids: {
+    "@wolfmcnally/ids": { "base-x": "5.0.0", uuid: "11.0.3", zod: "4.1.5" },
+  },
 };
 // Every physical installation under node_modules, nested copies included, as path → name@version.
 const installed = (dir, prefix = "node_modules") => {
@@ -228,6 +238,7 @@ const physical = {
     "zod@4.1.5",
   ],
   istring: ["@wolfmcnally/istring@0.1.0", "zod@4.1.5"],
+  ids: ["@wolfmcnally/ids@0.1.0", "base-x@5.0.0", "uuid@11.0.3", "zod@4.1.5"],
 };
 const consumer = (installs, extraArgs = []) => {
   const dir = scratch("agua-consumer-");
@@ -242,7 +253,7 @@ const consumer = (installs, extraArgs = []) => {
   );
   return dir;
 };
-for (const name of packages) {
+for (const name of selected) {
   const installs =
     name === "color" ? [tarball("numeric"), tarball("color")] : [tarball(name)];
   const dir = consumer(installs);
@@ -304,17 +315,19 @@ for (const name of packages) {
 }
 
 // 5. Without its Numeric peer, Color's import must fail.
-const lonely = consumer([tarball("color")], ["--legacy-peer-deps"]);
-writeFileSync(join(lonely, "smoke.mjs"), 'import "@wolfmcnally/color";\n');
-const missing = run(process.execPath, ["smoke.mjs"], lonely, { quiet: true });
-if (missing.status === 0 || !/@wolfmcnally\/numeric/.test(missing.stderr)) {
-  fail(
-    "color: importing without its Numeric peer did not fail on the missing peer",
-  );
+if (selected.includes("color")) {
+  const lonely = consumer([tarball("color")], ["--legacy-peer-deps"]);
+  writeFileSync(join(lonely, "smoke.mjs"), 'import "@wolfmcnally/color";\n');
+  const missing = run(process.execPath, ["smoke.mjs"], lonely, { quiet: true });
+  if (missing.status === 0 || !/@wolfmcnally\/numeric/.test(missing.stderr)) {
+    fail(
+      "color: importing without its Numeric peer did not fail on the missing peer",
+    );
+  }
 }
 
 // 6. Record, or compare with the record.
-const entries = artifacts.map(
+const fresh = artifacts.map(
   ({ name, version, file, size, sha256, integrity }) => ({
     name,
     version,
@@ -324,6 +337,16 @@ const entries = artifacts.map(
     integrity,
   }),
 );
+const kept = existsSync(record)
+  ? JSON.parse(readFileSync(record, "utf8")).packages
+  : [];
+const entries = packages
+  .map((name, index) =>
+    selected.includes(name)
+      ? fresh[index]
+      : kept.find((e) => e.name === fresh[index].name),
+  )
+  .filter(Boolean);
 const body =
   JSON.stringify({ schema: "agua.artifacts.v1", packages: entries }, null, 2) +
   "\n";
@@ -336,8 +359,9 @@ if (check) {
 }
 rmSync(output, { recursive: true, force: true });
 mkdirSync(output);
-for (const artifact of artifacts)
-  copyFileSync(artifact.path, join(output, artifact.file));
+for (const [index, artifact] of artifacts.entries())
+  if (selected.includes(packages[index]))
+    copyFileSync(artifact.path, join(output, artifact.file));
 for (const dir of temporary) rmSync(dir, { recursive: true, force: true });
 console.log(
   denylist.length
@@ -345,5 +369,8 @@ console.log(
     : "QUALIFY private-term scan: not configured (AGUA_PRIVATE_DENYLIST unset)",
 );
 console.log(
-  `QUALIFY PASS ${entries.map((e) => `${e.name}@${e.version} ${e.sha256.slice(0, 12)}`).join(", ")}`,
+  `QUALIFY PASS ${fresh
+    .filter((e, index) => selected.includes(packages[index]))
+    .map((e) => `${e.name}@${e.version} ${e.sha256.slice(0, 12)}`)
+    .join(", ")}`,
 );

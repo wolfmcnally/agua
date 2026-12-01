@@ -3,6 +3,7 @@
   "packages": {
     "@wolfmcnally/numeric": ["zod"],
     "@wolfmcnally/color": ["@wolfmcnally/numeric", "zod"],
-    "@wolfmcnally/istring": ["zod"]
+    "@wolfmcnally/istring": ["zod"],
+    "@wolfmcnally/ids": ["base-x", "uuid", "zod"]
   }
 }

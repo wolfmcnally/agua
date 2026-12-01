@@ -5,3 +5,4 @@
 - [Colors](color.md)
 - [Localized Strings](istring.md)
 - [Numeric Helpers](numeric.md)
+- [Identifiers](ids.md)
