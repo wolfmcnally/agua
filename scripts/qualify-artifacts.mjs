@@ -201,7 +201,7 @@ const smoke = {
 const graphs = {
   numeric: { "@wolfmcnally/numeric": { zod: "4.1.5" } },
   color: {
-    "@wolfmcnally/color": { "@wolfmcnally/numeric": "0.1.0", zod: "4.1.5" },
+    "@wolfmcnally/color": { "@wolfmcnally/numeric": "0.2.0", zod: "4.1.5" },
     "@wolfmcnally/numeric": { zod: "4.1.5" },
   },
   istring: { "@wolfmcnally/istring": { zod: "4.1.5" } },
@@ -231,14 +231,14 @@ const installed = (dir, prefix = "node_modules") => {
   return found;
 };
 const physical = {
-  numeric: ["@wolfmcnally/numeric@0.1.0", "zod@4.1.5"],
+  numeric: ["@wolfmcnally/numeric@0.2.0", "zod@4.1.5"],
   color: [
-    "@wolfmcnally/color@0.1.0",
-    "@wolfmcnally/numeric@0.1.0",
+    "@wolfmcnally/color@0.2.0",
+    "@wolfmcnally/numeric@0.2.0",
     "zod@4.1.5",
   ],
-  istring: ["@wolfmcnally/istring@0.1.0", "zod@4.1.5"],
-  ids: ["@wolfmcnally/ids@0.1.0", "base-x@5.0.0", "uuid@11.0.3", "zod@4.1.5"],
+  istring: ["@wolfmcnally/istring@0.2.0", "zod@4.1.5"],
+  ids: ["@wolfmcnally/ids@0.2.0", "base-x@5.0.0", "uuid@11.0.3", "zod@4.1.5"],
 };
 const consumer = (installs, extraArgs = []) => {
   const dir = scratch("agua-consumer-");

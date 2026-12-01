@@ -10,6 +10,10 @@ npm install @wolfmcnally/istring
 npm install @wolfmcnally/color @wolfmcnally/numeric
 ```
 
+```bash
+npm install @wolfmcnally/ids
+```
+
 ## Build from source
 
 You need Git and Node 24.22.0 with Corepack. From the repository root, install the pinned dependencies:
@@ -34,25 +38,25 @@ The qualification builds each package from clean output, packs it, installs it a
 
 On success it prints `QUALIFY PASS`, rewrites `artifacts.json` with what it built (keep that change out of commits unless you are preparing a release) and leaves the tarballs in `.artifacts/`:
 
-- `wolfmcnally-numeric-0.1.0.tgz`
-- `wolfmcnally-color-0.1.0.tgz`
-- `wolfmcnally-istring-0.1.0.tgz`
-- `wolfmcnally-ids-0.1.0.tgz`
+- `wolfmcnally-numeric-0.2.0.tgz`
+- `wolfmcnally-color-0.2.0.tgz`
+- `wolfmcnally-istring-0.2.0.tgz`
+- `wolfmcnally-ids-0.2.0.tgz`
 
-`artifacts.json` records each tarball's size, SHA-256 and npm integrity string: the published 0.1.0 tarballs of Numeric, Color and IString, and the IDs tarball built from this repository. Naming packages limits the qualification to them and leaves the other entries alone. To rebuild the IDs tarball and confirm it matches the record byte for byte, run:
+`artifacts.json` records each published tarball's size, SHA-256 and npm integrity string. At the release tag, rebuild the tarballs and confirm they match the record byte for byte:
 
 ```bash
-./bin/pnpm run qualify --check ids
+./bin/pnpm run qualify --check
 ```
 
-The repository's README explains how to reproduce the published tarballs.
+Naming packages, as in `./bin/pnpm run qualify --check ids`, limits the qualification to them and leaves the other entries alone.
 
 ## Use tarballs you built
 
 Install the tarballs you need by file path. Install `@wolfmcnally/numeric` alongside `@wolfmcnally/color`, because Color uses it as a peer dependency and fails to import without it.
 
 ```bash
-npm install /path/to/agua/.artifacts/wolfmcnally-numeric-0.1.0.tgz /path/to/agua/.artifacts/wolfmcnally-color-0.1.0.tgz
+npm install /path/to/agua/.artifacts/wolfmcnally-numeric-0.2.0.tgz /path/to/agua/.artifacts/wolfmcnally-color-0.2.0.tgz
 ```
 
 npm records each tarball's integrity in your lockfile, so a changed tarball is detected on the next install. To keep a build independent of the checkout, copy the tarballs into your own repository (for example a `vendor/` directory) and install them from there. Compare their SHA-256 with `artifacts.json` before you do:

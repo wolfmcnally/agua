@@ -4,7 +4,9 @@
 
 Random identifiers are easiest to store and compare as UUIDs, but a 36-character UUID is long and awkward in URLs, file names and readable text. IDs generates random UUIDs and FUIDs: the same 128 bits written as a short alphanumeric string. It converts both ways, validates FUIDs with a Zod schema and a branded TypeScript type, and also encodes signed 64-bit integers in the same alphabet.
 
-IDs is not yet published to npm. Build it from the repository, or install a tarball packed from it, as the handbook's [Get Started](https://wolfmcnally.github.io/agua/getting-started.html) chapter describes.
+```sh
+npm install @wolfmcnally/ids
+```
 
 ```ts
 import { fuidToUuid, intToFuid, newFuid, uuidToFuid, validateFuid } from "@wolfmcnally/ids";
@@ -35,4 +37,4 @@ Validate input you do not control before decoding it.
 
 Runtime dependencies are `uuid` 11.0.3, `base-x` 5.0.0 and Zod 4.1.5, all MIT. A moderate advisory ([GHSA-w5hq-g745-h8pq](https://github.com/uuidjs/uuid/security/advisories/GHSA-w5hq-g745-h8pq)) affects `uuid`'s v3, v5 and v6 functions when a caller supplies an output buffer; this package calls only `v4()` with no arguments.
 
-The package is an ES module with TypeScript declarations, tested on Node 24 with TypeScript's `NodeNext` module resolution. Version 0.1.0 is a preview: the API may change before 1.0.
+The package is an ES module with TypeScript declarations, tested on Node 24 with TypeScript's `NodeNext` module resolution. Version 0.2.0 is a preview: the API may change before 1.0.

@@ -2,7 +2,9 @@
 
 `@wolfmcnally/ids` generates random identifiers and converts them between two forms: the standard UUID text, and a FUID, the same 128 bits written as a short alphanumeric string that fits in URLs, file names and readable text.
 
-IDs is not yet published to npm; [Get Started](getting-started.md) shows how to build it and install a packed tarball.
+```bash
+npm install @wolfmcnally/ids
+```
 
 ## Generating and converting
 

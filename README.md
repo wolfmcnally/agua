@@ -9,7 +9,7 @@ Programs that support light and dark modes, or several languages, keep needing t
 | [`@wolfmcnally/color`](packages/color/README.md) | RGBA colors, adaptive light/dark colors, contrast-chosen foreground colors, and one parser and serializer for them |
 | [`@wolfmcnally/istring`](packages/istring/README.md) | Strings with one variant per locale, a compact literal format, JSON round-tripping and a fixed fallback order |
 | [`@wolfmcnally/numeric`](packages/numeric/README.md) | Number-validation schemas, range mapping, interpolation, rounding and formatting; Color builds on it |
-| [`@wolfmcnally/ids`](packages/ids/README.md) | Random UUIDs and FUIDs, a compact alphanumeric form of the same 128 bits, with UUID and integer conversions; not yet on npm |
+| [`@wolfmcnally/ids`](packages/ids/README.md) | Random UUIDs and FUIDs, a compact alphanumeric form of the same 128 bits, with UUID and integer conversions |
 
 ```bash
 npm install @wolfmcnally/istring
@@ -19,7 +19,11 @@ npm install @wolfmcnally/istring
 npm install @wolfmcnally/color @wolfmcnally/numeric
 ```
 
-The packages are ES modules with TypeScript declarations. Version 0.1.0 is a preview: the API may change before 1.0. Read the [handbook](https://wolfmcnally.github.io/agua/); its source is in [`manual/`](manual/src/introduction.md).
+```bash
+npm install @wolfmcnally/ids
+```
+
+The packages are ES modules with TypeScript declarations. Version 0.2.0 is a preview: the API may change before 1.0. Read the [handbook](https://wolfmcnally.github.io/agua/); its source is in [`manual/`](manual/src/introduction.md).
 
 ## Work on the source
 
@@ -43,13 +47,13 @@ Run lint, format, type checks and tests:
 
 ## Reproduce the npm packages
 
-`artifacts.json` records the published 0.1.0 tarballs: each one's size, SHA-256 and npm integrity. To rebuild them from source and check them byte for byte, check out the 0.1.0 commit:
+`artifacts.json` records the published 0.2.0 tarballs: each one's size, SHA-256 and npm integrity. To rebuild them from source and check them byte for byte, check out the release tag:
 
 ```bash
-git checkout a0d0c033b9fd2b0b61d6cdc92217e6b5b8a4cfa3
+git checkout v0.2.0
 ```
 
-Then run the qualification, which also installs each package into a fresh project and reads `zod` from the public registry:
+Then run the qualification, which also installs each package into a fresh project and reads its dependencies from the public registry:
 
 ```bash
 ./bin/pnpm run qualify --check

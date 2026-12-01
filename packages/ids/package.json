@@ -1,6 +1,6 @@
 {
   "name": "@wolfmcnally/ids",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Random UUIDs and FUIDs, their compact base-62 form, with UUID and integer conversions.",
   "license": "MIT",
   "type": "module",

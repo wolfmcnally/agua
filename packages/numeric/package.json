@@ -1,6 +1,6 @@
 {
   "name": "@wolfmcnally/numeric",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Numeric helpers: number schemas, ranges, interpolation, rounding and hex/percent formatting.",
   "license": "MIT",
   "type": "module",
