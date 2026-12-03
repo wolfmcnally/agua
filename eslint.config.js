@@ -48,22 +48,6 @@ export default defineConfig(
     files: ["scripts/**", "*.js", "packages/*/test/**/*.mjs"],
     languageOptions: { globals: { ...globals.node } },
   },
-  // Each of these files is exempt from the one rule it does not follow.
-  {
-    files: ["packages/color/src/parseColor.ts"],
-    rules: { "preserve-caught-error": "off" },
-  },
-  {
-    files: ["packages/numeric/src/numeric.ts"],
-    rules: { "no-useless-assignment": "off" },
-  },
-  {
-    files: ["packages/color/test/expect.ts"],
-    rules: {
-      "@typescript-eslint/no-explicit-any": "off",
-      "@typescript-eslint/no-unused-vars": "off",
-    },
-  },
   // Type-witness files declare values only to carry negative witnesses.
   {
     files: ["packages/*/test/types.ts"],

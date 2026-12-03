@@ -3,35 +3,35 @@
   "packages": [
     {
       "name": "@wolfmcnally/numeric",
-      "version": "0.2.0",
-      "file": "wolfmcnally-numeric-0.2.0.tgz",
-      "size": 4988,
-      "sha256": "784cdd38066c873d6855c2d39080556e9aac8a4d8f86be6d7594ad3dd453a4bb",
-      "integrity": "sha512-XWqdP9mW/TwLPONsSIvQe2hkH5EilxyxXqgUTNASQpHdh4gsx/l3t5tfa/47nfXJhg4m1FgLNRZGfNphuC259A=="
+      "version": "0.2.1",
+      "file": "wolfmcnally-numeric-0.2.1.tgz",
+      "size": 4980,
+      "sha256": "c6909aab196b8bc79fff9d378d22751073459f2807fd6bcc70060b1b46287573",
+      "integrity": "sha512-F8Ggt7ykfs77cb4HxmLm3cJV1u6BzqUwBqNT/s3yWakcvO4e97SHMibeF9ZDYeDAiYpCJQKJS9bK5O6BBEm6Dg=="
     },
     {
       "name": "@wolfmcnally/color",
-      "version": "0.2.0",
-      "file": "wolfmcnally-color-0.2.0.tgz",
-      "size": 14726,
-      "sha256": "863c9b92068e66e78291cec6fba4e50c0a9f15cad65d1af540f3bb215ccefd2b",
-      "integrity": "sha512-p/rjbVqSd1I/3MAX50NvHKYOmYcIIEf1J0SuNE08CDx/02QO/+G7DZ9cJXE1bgir7LUX/Cv00j7cLB8kq4mjpw=="
+      "version": "0.2.1",
+      "file": "wolfmcnally-color-0.2.1.tgz",
+      "size": 14626,
+      "sha256": "c71eee2c18ba1a5cb2b6cbaed3ff054230185aae54650487a61adaf1386627e6",
+      "integrity": "sha512-6980dejBR7ilLt/T+T5i4yekkxcyKIEIJbRSJgLGkL1e1Xl/9anOHjby1r6oTDb8vydgY82d22BiJTOhel3WLQ=="
     },
     {
       "name": "@wolfmcnally/istring",
-      "version": "0.2.0",
-      "file": "wolfmcnally-istring-0.2.0.tgz",
-      "size": 6824,
-      "sha256": "c03a48521410c7112f92d84cd40816e9698ac1d3e18827d3f4893fc8d69bb434",
-      "integrity": "sha512-fBTM7Ld4VOIk0l/AJoUoLn1Jm138iQL94jMR+WLFJB0O51wFEVNiHnTKqEuOg3SK3CJxtEX6g8VL9uyDDdOkMQ=="
+      "version": "0.2.1",
+      "file": "wolfmcnally-istring-0.2.1.tgz",
+      "size": 6841,
+      "sha256": "a813f20a2e77991c53870b2c5119e7e571515f3d12b35e7b6c349f7ab3d1a54c",
+      "integrity": "sha512-JrkN6zREvEcMVOvPktFaWJtOQ241MkEUg3GZbSaRNL+FZL36oLE52+ihSaptpz8ef1/YiDlXJmRs6W7SX+gsDQ=="
     },
     {
       "name": "@wolfmcnally/ids",
-      "version": "0.2.0",
-      "file": "wolfmcnally-ids-0.2.0.tgz",
-      "size": 3887,
-      "sha256": "65b8f48c34e396facbd640433a92b458bc5685f66f88082112add7e7610abb47",
-      "integrity": "sha512-rBaAHdpb4dUMAa/PAw3GyY6F7ITNZp/IGTVqicIt7pIzYu4bwTmGjdYFwW3HIhpl6F2ItE5gnXbDUvIVZdddrw=="
+      "version": "0.2.1",
+      "file": "wolfmcnally-ids-0.2.1.tgz",
+      "size": 3874,
+      "sha256": "e27fa64bf5c39eb405c74c321690c2a035402f6a73bd7d4d9c1bdebf199af356",
+      "integrity": "sha512-ugBnE5a63b+Tv25BIeGNnmzlmEP5wGUwOdW8SstFj4/OE9bt1B1ArRYhl2LIocptYSfd3bQ3nAozkubneLQIUw=="
     }
   ]
 }

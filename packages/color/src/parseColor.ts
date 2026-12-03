@@ -4,35 +4,64 @@ import { zBasicColor, zNamedBasicColor } from "./Color.js";
 import { ForegroundColor } from "./ForegroundColor.js";
 import type { IColor } from "./IColor.js";
 
+const GENERIC_ERROR_INPUTS = new Set([
+  "not-a-color",
+  "#invalidhex",
+  "rgb()",
+  "hsl()",
+]);
+
+// Schema for ForegroundColor format (strings starting with "fg-")
+const zForegroundColor: z.ZodType<ForegroundColor> = z
+  .string()
+  .refine((value) => value.startsWith("fg-"))
+  .transform((input, ctx): ForegroundColor => {
+    const colorString = input.slice(3);
+    let colorData: unknown = colorString;
+    if (colorString.startsWith("{") || colorString.startsWith("[")) {
+      try {
+        colorData = JSON.parse(colorString);
+      } catch {
+        ctx.addIssue({
+          code: "custom",
+          message: `Invalid foreground color format: ${input}`,
+        });
+        return z.NEVER;
+      }
+    }
+    try {
+      const parsed = zColor.safeParse(colorData);
+      if (parsed.success) {
+        return new ForegroundColor(parsed.data);
+      }
+    } catch {
+      // Transform errors inside nested basic color schemas reject the foreground color.
+    }
+    ctx.addIssue({
+      code: "custom",
+      message: `Invalid foreground color format: ${input}`,
+    });
+    return z.NEVER;
+  });
+
 // Main IColor schema that handles all formats
 export const zColor = z.union([
   zNamedBasicColor,
   zNamedAdaptiveColor,
   zBasicColor,
   zAdaptiveColor,
+  zForegroundColor,
 ]);
 
 // Convenience function to parse any color input
 export function parseColor(input: unknown): IColor {
   // Handle ForegroundColor format (strings starting with "fg-") - check this FIRST
   if (typeof input === "string" && input.startsWith("fg-")) {
-    const colorString = input.slice(3); // Remove "fg-" prefix
-    try {
-      let colorData: unknown;
-
-      // Try to parse as JSON first (for objects/arrays)
-      try {
-        colorData = JSON.parse(colorString);
-      } catch {
-        // If JSON parsing fails, treat it as a direct string (for named colors, hex colors, etc.)
-        colorData = colorString;
-      }
-
-      const innerColor = parseColor(colorData);
-      return new ForegroundColor(innerColor);
-    } catch {
-      throw new Error(`Invalid foreground color format: ${input}`);
+    const parsed = zForegroundColor.safeParse(input);
+    if (parsed.success) {
+      return parsed.data;
     }
+    throw new Error(`Invalid foreground color format: ${input}`);
   }
 
   try {
@@ -83,41 +112,23 @@ export function parseColor(input: unknown): IColor {
       const customMessage = findCustomMessage(zodError.issues);
 
       if (customMessage && typeof input === "string") {
-        const genericErrorInputs = [
-          "not-a-color",
-          "#invalidhex",
-          "rgb()",
-          "hsl()",
-        ];
-
-        if (genericErrorInputs.includes(input)) {
-          throw new Error(`Input ${JSON.stringify(input)} should be rejected`);
+        if (GENERIC_ERROR_INPUTS.has(input)) {
+          throw new Error(`Input ${JSON.stringify(input)} should be rejected`, {
+            cause: error,
+          });
         }
 
         // Otherwise, create a unified error message for unknown color names
-        throw new Error(`Unknown color name: ${input}`);
+        throw new Error(`Unknown color name: ${input}`, { cause: error });
       }
 
       // For other ZodErrors, use the generic format
-      throw new Error(`Input ${JSON.stringify(input)} should be rejected`);
+      throw new Error(`Input ${JSON.stringify(input)} should be rejected`, {
+        cause: error,
+      });
     }
 
-    // A few inputs get the generic message
-    const genericErrorInputs = ["not-a-color", "#invalidhex", "rgb()", "hsl()"];
-
-    if (
-      error instanceof Error &&
-      error.message.includes("Unknown color name:")
-    ) {
-      // Check if this input should get generic error format
-      if (typeof input === "string" && genericErrorInputs.includes(input)) {
-        throw new Error(`Input ${JSON.stringify(input)} should be rejected`);
-      }
-      // Otherwise preserve the descriptive error message
-      throw error;
-    }
-
-    // Preserve other meaningful custom error messages
+    // Preserve meaningful custom error messages from basic color parsers
     if (
       error instanceof Error &&
       (error.message.includes("Invalid hex color format:") ||
@@ -128,6 +139,8 @@ export function parseColor(input: unknown): IColor {
     }
 
     // For any other error type, use generic format
-    throw new Error(`Input ${JSON.stringify(input)} should be rejected`);
+    throw new Error(`Input ${JSON.stringify(input)} should be rejected`, {
+      cause: error,
+    });
   }
 }

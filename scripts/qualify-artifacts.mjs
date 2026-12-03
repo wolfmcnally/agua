@@ -30,7 +30,12 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const record = join(root, "artifacts.json");
 const output = join(root, ".artifacts");
 const check = process.argv.includes("--check");
-const packages = ["numeric", "color", "istring", "ids"];
+const boundaries = JSON.parse(
+  readFileSync(join(root, "boundaries.json"), "utf8"),
+);
+const packages = Object.keys(boundaries.packages).map(
+  (name) => name.split("/")[1],
+);
 const named = process.argv.slice(2).filter((a) => !a.startsWith("--"));
 const selected = named.length ? named : packages;
 const pnpm = process.env.npm_execpath;
@@ -198,17 +203,49 @@ const smoke = {
   ids: `import { fuidToUuid, uuidToFuid } from "@wolfmcnally/ids";\nconst fuid = uuidToFuid("7b06fb9f-cb59-4c6d-a38c-028d27193acd");\nconst uuid: string = fuidToUuid(fuid);\nif (fuid !== "3k9FL4LZe71geQdbOyCvz3" || uuid !== "7b06fb9f-cb59-4c6d-a38c-028d27193acd") throw new Error("ids smoke failed");\n`,
   istring: `import { parseIStringLiteral } from "@wolfmcnally/istring";\nconst text: string = parseIStringLiteral("'Hello'~en-US 'Olá'~pt-BR").get("pt-BR");\nif (text !== "Olá") throw new Error("istring smoke failed");\n`,
 };
-const graphs = {
-  numeric: { "@wolfmcnally/numeric": { zod: "4.1.5" } },
-  color: {
-    "@wolfmcnally/color": { "@wolfmcnally/numeric": "0.2.0", zod: "4.1.5" },
-    "@wolfmcnally/numeric": { zod: "4.1.5" },
-  },
-  istring: { "@wolfmcnally/istring": { zod: "4.1.5" } },
-  ids: {
-    "@wolfmcnally/ids": { "base-x": "5.0.0", uuid: "11.0.3", zod: "4.1.5" },
-  },
+const manifests = Object.fromEntries(
+  packages.map((name) => [
+    name,
+    JSON.parse(
+      readFileSync(join(root, "packages", name, "package.json"), "utf8"),
+    ),
+  ]),
+);
+const versionByPackageName = Object.fromEntries(
+  Object.values(manifests).map((manifest) => [manifest.name, manifest.version]),
+);
+const resolvedDeps = (manifest) => {
+  const accepted = boundaries.packages[manifest.name] ?? [];
+  const entries = [
+    ...Object.entries(manifest.peerDependencies ?? {}).map(([dep]) => [
+      dep,
+      versionByPackageName[dep],
+    ]),
+    ...Object.entries(manifest.dependencies ?? {}).map(([dep, ver]) => [
+      dep,
+      dep === "zod" ? boundaries.zod : ver,
+    ]),
+  ];
+  for (const [dep, ver] of entries) {
+    if (!accepted.includes(dep) || !ver) {
+      fail(`${manifest.name}: dependency ${dep} outside accepted boundaries`);
+    }
+  }
+  entries.sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  return Object.fromEntries(entries);
 };
+const graphs = Object.fromEntries(
+  packages.map((name) => {
+    const manifest = manifests[name];
+    const peers = Object.keys(manifest.peerDependencies ?? {}).map(
+      (dep) => manifests[dep.split("/")[1]],
+    );
+    const rootEntries = [manifest, ...peers]
+      .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+      .map((m) => [m.name, resolvedDeps(m)]);
+    return [name, Object.fromEntries(rootEntries)];
+  }),
+);
 // Every physical installation under node_modules, nested copies included, as path → name@version.
 const installed = (dir, prefix = "node_modules") => {
   const found = {};
@@ -230,16 +267,23 @@ const installed = (dir, prefix = "node_modules") => {
   }
   return found;
 };
-const physical = {
-  numeric: ["@wolfmcnally/numeric@0.2.0", "zod@4.1.5"],
-  color: [
-    "@wolfmcnally/color@0.2.0",
-    "@wolfmcnally/numeric@0.2.0",
-    "zod@4.1.5",
-  ],
-  istring: ["@wolfmcnally/istring@0.2.0", "zod@4.1.5"],
-  ids: ["@wolfmcnally/ids@0.2.0", "base-x@5.0.0", "uuid@11.0.3", "zod@4.1.5"],
-};
+const physical = Object.fromEntries(
+  packages.map((name) => {
+    const seen = new Map();
+    for (const [pkgName, deps] of Object.entries(graphs[name])) {
+      seen.set(pkgName, versionByPackageName[pkgName]);
+      for (const [dep, ver] of Object.entries(deps)) {
+        seen.set(dep, ver);
+      }
+    }
+    return [
+      name,
+      Array.from(seen.entries())
+        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+        .map(([pkgName, ver]) => `${pkgName}@${ver}`),
+    ];
+  }),
+);
 const consumer = (installs, extraArgs = []) => {
   const dir = scratch("agua-consumer-");
   writeFileSync(

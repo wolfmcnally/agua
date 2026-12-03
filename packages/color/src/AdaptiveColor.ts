@@ -1,17 +1,18 @@
 import { isClose } from "@wolfmcnally/numeric";
 import { z } from "zod";
-import { Color, COLORS_BY_NAME, zBasicColor } from "./Color.js";
+import { Color, zBasicColor, zNamedBasicColor } from "./Color.js";
 import { ColorMode } from "./ColorMode.js";
+import { ForegroundColor } from "./ForegroundColor.js";
 import { type IColor } from "./IColor.js";
 
 export function colorsEqual(
   a: IColor | undefined,
   b: IColor | undefined,
 ): boolean {
-  if (a === undefined) {
-    return b === undefined;
+  if (a === b) {
+    return true;
   }
-  if (b === undefined) {
+  if (a === undefined || b === undefined) {
     return false;
   }
   if (a instanceof Color && b instanceof Color) {
@@ -19,6 +20,9 @@ export function colorsEqual(
   }
   if (a instanceof AdaptiveColor && b instanceof AdaptiveColor) {
     return a.equals(b);
+  }
+  if (a instanceof ForegroundColor && b instanceof ForegroundColor) {
+    return colorsEqual(a.color, b.color);
   }
   return false;
 }
@@ -68,13 +72,11 @@ export class AdaptiveColor implements IColor {
     const exactKey = createAdaptiveColorKey(this.light, this.dark);
     const exactMatch = ADAPTIVE_COLOR_LOOKUP.get(exactKey);
     if (exactMatch) {
-      return exactMatch;
+      return exactMatch[0];
     }
 
-    // Check if close to any named adaptive color using epsilon comparison
-    for (const [name, namedAdaptiveColor] of Object.entries(
-      ADAPTIVE_COLORS_BY_NAME,
-    )) {
+    // Check if close to any canonical named adaptive color using epsilon comparison
+    for (const [name, namedAdaptiveColor] of ADAPTIVE_COLOR_LOOKUP.values()) {
       if (this.isCloseTo(namedAdaptiveColor)) {
         return name;
       }
@@ -88,22 +90,14 @@ export class AdaptiveColor implements IColor {
    */
   private isCloseTo(other: AdaptiveColor): boolean {
     return (
-      (this.light.red === other.light.red &&
-        this.light.green === other.light.green &&
-        this.light.blue === other.light.blue &&
-        this.light.alpha === other.light.alpha &&
-        this.dark.red === other.dark.red &&
-        this.dark.green === other.dark.green &&
-        this.dark.blue === other.dark.blue &&
-        this.dark.alpha === other.dark.alpha) ||
-      (isClose(this.light.red, other.light.red) &&
-        isClose(this.light.green, other.light.green) &&
-        isClose(this.light.blue, other.light.blue) &&
-        isClose(this.light.alpha, other.light.alpha) &&
-        isClose(this.dark.red, other.dark.red) &&
-        isClose(this.dark.green, other.dark.green) &&
-        isClose(this.dark.blue, other.dark.blue) &&
-        isClose(this.dark.alpha, other.dark.alpha))
+      isClose(this.light.red, other.light.red) &&
+      isClose(this.light.green, other.light.green) &&
+      isClose(this.light.blue, other.light.blue) &&
+      isClose(this.light.alpha, other.light.alpha) &&
+      isClose(this.dark.red, other.dark.red) &&
+      isClose(this.dark.green, other.dark.green) &&
+      isClose(this.dark.blue, other.dark.blue) &&
+      isClose(this.dark.alpha, other.dark.alpha)
     );
   }
 
@@ -262,23 +256,7 @@ export class AdaptiveColor implements IColor {
 }
 
 // Schema for AdaptiveColor JSON format (using the atomic schema for light and dark)
-// We need a schema that returns Color objects, not just IColor
-const zBasicOrNamedColor = z.union([
-  zBasicColor,
-  z.string().transform((name, ctx): Color => {
-    // Check for static Color constants
-    if (Object.hasOwn(COLORS_BY_NAME, name)) {
-      return COLORS_BY_NAME[name as keyof typeof COLORS_BY_NAME];
-    }
-
-    // Add validation issue instead of throwing
-    ctx.addIssue({
-      code: "custom",
-      message: `Unknown basic color name: ${name}`,
-    });
-    return z.NEVER;
-  }),
-]);
+const zBasicOrNamedColor = z.union([zBasicColor, zNamedBasicColor]);
 
 export const zAdaptiveColor = z
   .object({
@@ -369,9 +347,9 @@ export const ADAPTIVE_COLORS_BY_NAME: Record<string, AdaptiveColor> = {
 
 export const ADAPTIVE_COLOR_NAMES = Object.keys(ADAPTIVE_COLORS_BY_NAME);
 
-// Reverse lookup map for O(1) adaptive color name resolution
-// Maps adaptive color key (light and dark color keys as string) to adaptive color name
-const ADAPTIVE_COLOR_LOOKUP = new Map<string, string>();
+// Reverse lookup map for O(1) adaptive color name resolution.
+// Stores [name, adaptiveColor] so exact and epsilon lookups agree on one canonical name.
+const ADAPTIVE_COLOR_LOOKUP = new Map<string, [string, AdaptiveColor]>();
 
 // Helper function to create a lookup key for an adaptive color
 function createAdaptiveColorKey(lightColor: Color, darkColor: Color): string {
@@ -382,20 +360,22 @@ function createAdaptiveColorKey(lightColor: Color, darkColor: Color): string {
 for (const [name, adaptiveColor] of Object.entries(ADAPTIVE_COLORS_BY_NAME)) {
   ADAPTIVE_COLOR_LOOKUP.set(
     createAdaptiveColorKey(adaptiveColor.light, adaptiveColor.dark),
-    name,
+    [name, adaptiveColor],
   );
 }
 
-export const zNamedAdaptiveColor = z.string().transform((name, ctx): IColor => {
-  // Check for static AdaptiveColor constants
-  if (Object.hasOwn(ADAPTIVE_COLORS_BY_NAME, name)) {
-    return ADAPTIVE_COLORS_BY_NAME[name];
-  }
+export const zNamedAdaptiveColor = z
+  .string()
+  .transform((name, ctx): AdaptiveColor => {
+    // Check for static AdaptiveColor constants
+    if (Object.hasOwn(ADAPTIVE_COLORS_BY_NAME, name)) {
+      return ADAPTIVE_COLORS_BY_NAME[name];
+    }
 
-  // Add validation issue instead of throwing
-  ctx.addIssue({
-    code: "custom",
-    message: `Unknown adaptive color name: ${name}`,
+    // Add validation issue instead of throwing
+    ctx.addIssue({
+      code: "custom",
+      message: `Unknown adaptive color name: ${name}`,
+    });
+    return z.NEVER;
   });
-  return z.NEVER;
-});

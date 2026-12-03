@@ -4,6 +4,7 @@ import {
   DEFAULT_LOCALE_TAG,
   iString,
   IString,
+  parseIStringLiteral,
   zIString,
 } from "@wolfmcnally/istring";
 describe("IStringSchema", () => {
@@ -88,5 +89,31 @@ describe("IStringSchema", () => {
     assert.equal(json, s);
     const istring2 = IString.fromJSON(s);
     assert.deepEqual(istring2, istring);
+  });
+  test("covers empty, basic, copy constructor, equals negatives, and empty-string fallback", () => {
+    assert.equal(IString.EMPTY.isEmpty, true);
+    assert.equal(IString.EMPTY.isBasic, true);
+    assert.equal(new IString().equals(IString.EMPTY), true);
+    assert.equal(new IString("Hi").isEmpty, false);
+    assert.equal(new IString("Hi").isBasic, true);
+    assert.equal(new IString("Hi").toStringOrIString(), "Hi");
+
+    const french = new IString({ variants: { "fr-FR": "Bonjour" } });
+    assert.equal(french.isBasic, false);
+    assert.equal(french.toStringOrIString(), french);
+    assert.equal(new IString(french).equals(french), true);
+
+    assert.equal(french.equals(new IString("Bonjour")), false);
+    assert.equal(new IString("Hi", "a").equals(new IString("Hi", "b")), false);
+    assert.equal(
+      new IString({ variants: { "en-US": "Hi", "fr-FR": "Salut" } }).equals(
+        new IString("Hi"),
+      ),
+      false,
+    );
+    assert.equal(french.equals("Bonjour" as unknown as IString), false);
+
+    assert.equal(parseIStringLiteral("'Hello'~en-US ''~fr").get("fr"), "Hello");
+    assert.equal(parseIStringLiteral("''~en-US 'Bonjour'~fr").get("de"), "");
   });
 });

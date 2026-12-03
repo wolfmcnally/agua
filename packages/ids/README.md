@@ -37,4 +37,4 @@ Validate input you do not control before decoding it.
 
 Runtime dependencies are `uuid` 11.0.3, `base-x` 5.0.0 and Zod 4.1.5, all MIT. A moderate advisory ([GHSA-w5hq-g745-h8pq](https://github.com/uuidjs/uuid/security/advisories/GHSA-w5hq-g745-h8pq)) affects `uuid`'s v3, v5 and v6 functions when a caller supplies an output buffer; this package calls only `v4()` with no arguments.
 
-The package is an ES module with TypeScript declarations, tested on Node 24 with TypeScript's `NodeNext` module resolution. Version 0.2.0 is a preview: the API may change before 1.0.
+The package is an ES module with TypeScript declarations, tested on Node 24 with TypeScript's `NodeNext` module resolution. Version 0.2.1 is a preview: the API may change before 1.0.

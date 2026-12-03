@@ -38,10 +38,10 @@ The qualification builds each package from clean output, packs it, installs it a
 
 On success it prints `QUALIFY PASS`, rewrites `artifacts.json` with what it built (keep that change out of commits unless you are preparing a release) and leaves the tarballs in `.artifacts/`:
 
-- `wolfmcnally-numeric-0.2.0.tgz`
-- `wolfmcnally-color-0.2.0.tgz`
-- `wolfmcnally-istring-0.2.0.tgz`
-- `wolfmcnally-ids-0.2.0.tgz`
+- `wolfmcnally-numeric-0.2.1.tgz`
+- `wolfmcnally-color-0.2.1.tgz`
+- `wolfmcnally-istring-0.2.1.tgz`
+- `wolfmcnally-ids-0.2.1.tgz`
 
 `artifacts.json` records each published tarball's size, SHA-256 and npm integrity string. At the release tag, rebuild the tarballs and confirm they match the record byte for byte:
 
@@ -56,7 +56,7 @@ Naming packages, as in `./bin/pnpm run qualify --check ids`, limits the qualific
 Install the tarballs you need by file path. Install `@wolfmcnally/numeric` alongside `@wolfmcnally/color`, because Color uses it as a peer dependency and fails to import without it.
 
 ```bash
-npm install /path/to/agua/.artifacts/wolfmcnally-numeric-0.2.0.tgz /path/to/agua/.artifacts/wolfmcnally-color-0.2.0.tgz
+npm install /path/to/agua/.artifacts/wolfmcnally-numeric-0.2.1.tgz /path/to/agua/.artifacts/wolfmcnally-color-0.2.1.tgz
 ```
 
 npm records each tarball's integrity in your lockfile, so a changed tarball is detected on the next install. To keep a build independent of the checkout, copy the tarballs into your own repository (for example a `vendor/` directory) and install them from there. Compare their SHA-256 with `artifacts.json` before you do:

@@ -112,16 +112,12 @@ export class Color implements ColorObject, Lerpable, Interpable, IColor {
       this._green = green;
       this._blue = blue;
       this._alpha = alpha ?? 1;
-    } else if (Array.isArray(red)) {
+    } else if (Array.isArray(red) && (red.length === 3 || red.length === 4)) {
       // red is an array of numbers of length 3 or 4
-      // if (red.length === 3) {
       this._red = red[0];
       this._green = red[1];
       this._blue = red[2];
       this._alpha = red[3] ?? 1;
-      // } else {
-      // throw new Error('Invalid arguments');
-      // }
     } else if (
       red instanceof Float32Array &&
       (red.length === 3 || red.length === 4)
@@ -133,6 +129,7 @@ export class Color implements ColorObject, Lerpable, Interpable, IColor {
       this._alpha = red.length > 3 ? red[3] : 1;
     } else if (
       typeof red === "object" &&
+      red !== null &&
       "red" in red &&
       "green" in red &&
       "blue" in red
@@ -577,17 +574,31 @@ function parseRgb(rgbString: string): Color {
     throw new Error(`Invalid rgb/rgba format: ${rgbString}`);
   }
 
-  const r = parseFloat(values[0]);
-  const g = parseFloat(values[1]);
-  const b = parseFloat(values[2]);
-  const a = values.length === 4 ? parseFloat(values[3]) : 1;
+  const parseChannel = (token: string): number => {
+    const value = parseFloat(token);
+    return token.endsWith("%") ? value / 100 : value / 255;
+  };
+  const parseAlpha = (token: string): number => {
+    const value = parseFloat(token);
+    return token.endsWith("%") ? value / 100 : value;
+  };
 
-  // Validate that all values are valid numbers
-  if (isNaN(r) || isNaN(g) || isNaN(b) || (values.length === 4 && isNaN(a))) {
+  const r = parseChannel(values[0]);
+  const g = parseChannel(values[1]);
+  const b = parseChannel(values[2]);
+  const a = values.length === 4 ? parseAlpha(values[3]) : 1;
+
+  // Validate that all values are finite numbers
+  if (
+    !Number.isFinite(r) ||
+    !Number.isFinite(g) ||
+    !Number.isFinite(b) ||
+    !Number.isFinite(a)
+  ) {
     throw new Error(`Invalid rgb/rgba format: ${rgbString}`);
   }
 
-  return new Color(r / 255, g / 255, b / 255, a);
+  return new Color(r, g, b, a);
 }
 
 // Helper function to parse hsl/hsla functions
@@ -604,50 +615,22 @@ function parseHsl(hslString: string): Color {
     throw new Error(`Invalid hsl/hsla format: ${hslString}`);
   }
 
-  const h = ((parseFloat(values[0]) % 360) + 360) % 360; // Hue in degrees
+  const rawHue = parseFloat(values[0]);
   const s = parseFloat(values[1].replace("%", "")) / 100; // Saturation 0-1
   const l = parseFloat(values[2].replace("%", "")) / 100; // Lightness 0-1
   const a = values.length === 4 ? parseFloat(values[3]) : 1;
 
-  // Validate that all values are valid numbers
-  if (isNaN(h) || isNaN(s) || isNaN(l) || (values.length === 4 && isNaN(a))) {
+  // Validate that all values are finite numbers
+  if (
+    !Number.isFinite(rawHue) ||
+    !Number.isFinite(s) ||
+    !Number.isFinite(l) ||
+    !Number.isFinite(a)
+  ) {
     throw new Error(`Invalid hsl/hsla format: ${hslString}`);
   }
 
-  // Convert HSL to RGB
-  const c = (1 - Math.abs(2 * l - 1)) * s;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const m = l - c / 2;
-
-  let r: number, g: number, b: number;
-
-  if (h >= 0 && h < 60) {
-    r = c;
-    g = x;
-    b = 0;
-  } else if (h >= 60 && h < 120) {
-    r = x;
-    g = c;
-    b = 0;
-  } else if (h >= 120 && h < 180) {
-    r = 0;
-    g = c;
-    b = x;
-  } else if (h >= 180 && h < 240) {
-    r = 0;
-    g = x;
-    b = c;
-  } else if (h >= 240 && h < 300) {
-    r = x;
-    g = 0;
-    b = c;
-  } else {
-    r = c;
-    g = 0;
-    b = x;
-  }
-
-  return new Color(r + m, g + m, b + m, a);
+  return Color.fromHsl(rawHue / 360, s, l, a);
 }
 
 // Color schema that handles all basic color formats and produces a Color object
@@ -726,7 +709,7 @@ for (const [name, color] of Object.entries(COLORS_BY_NAME)) {
 }
 
 // Schema for named basic colors only
-export const zNamedBasicColor = z.string().transform((name, ctx): IColor => {
+export const zNamedBasicColor = z.string().transform((name, ctx): Color => {
   // Check for static Color constants
   if (Object.hasOwn(COLORS_BY_NAME, name)) {
     return COLORS_BY_NAME[name as keyof typeof COLORS_BY_NAME];

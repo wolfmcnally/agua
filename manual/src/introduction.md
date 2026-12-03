@@ -14,7 +14,7 @@ An application that supports light and dark modes, several languages, or both, k
 `@wolfmcnally/color` builds on `@wolfmcnally/numeric`. `@wolfmcnally/istring` needs neither. Those three depend on [Zod](https://zod.dev) 4.1.5 and nothing else. `@wolfmcnally/ids` depends on Zod, `uuid` and `base-x`.
 
 ```admonish note title="Preview"
-Version 0.2.0 is an MIT-licensed preview: APIs may change without notice before 1.0. [Get Started](getting-started.md) shows how to install the packages and how to build them from source.
+Version 0.2.1 is an MIT-licensed preview: APIs may change without notice before 1.0. [Get Started](getting-started.md) shows how to install the packages and how to build them from source.
 ```
 
 This handbook shows how to use each package. Each package's `README.md` in the repository lists its exact behavior and edge cases.

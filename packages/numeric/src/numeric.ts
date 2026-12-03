@@ -176,7 +176,7 @@ export function binarySearch(
 ): number {
   let [a, b] = range;
   let fa = error(a);
-  let fb = error(b);
+  const fb = error(b);
   if (fa === 0) return a;
   if (fb === 0) return b;
   if (fa * fb > 0) {
@@ -189,7 +189,6 @@ export function binarySearch(
     if (fc === 0) return c;
     if (fc * fa < 0) {
       b = c;
-      fb = fc;
     } else {
       a = c;
       fa = fc;

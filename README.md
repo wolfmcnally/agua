@@ -23,7 +23,7 @@ npm install @wolfmcnally/color @wolfmcnally/numeric
 npm install @wolfmcnally/ids
 ```
 
-The packages are ES modules with TypeScript declarations. Version 0.2.0 is a preview: the API may change before 1.0. Read the [handbook](https://wolfmcnally.github.io/agua/); its source is in [`manual/`](manual/src/introduction.md).
+The packages are ES modules with TypeScript declarations. Version 0.2.1 is a preview: the API may change before 1.0. Read the [handbook](https://wolfmcnally.github.io/agua/); its source is in [`manual/`](manual/src/introduction.md).
 
 ## Work on the source
 
@@ -47,10 +47,10 @@ Run lint, format, type checks and tests:
 
 ## Reproduce the npm packages
 
-`artifacts.json` records the published 0.2.0 tarballs: each one's size, SHA-256 and npm integrity. To rebuild them from source and check them byte for byte, check out the release tag:
+`artifacts.json` records the published 0.2.1 tarballs: each one's size, SHA-256 and npm integrity. To rebuild them from source and check them byte for byte, check out the release tag:
 
 ```bash
-git checkout v0.2.0
+git checkout v0.2.1
 ```
 
 Then run the qualification, which also installs each package into a fresh project and reads its dependencies from the public registry:

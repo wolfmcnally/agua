@@ -24,4 +24,4 @@ Locale tags are open: any tag that `Intl.getCanonicalLocales` accepts is valid, 
 
 The literal format is `<string>~<tag>` segments, or one plain string meaning `en-US`. Strings use single or double quotes with JSON escapes; a tilde is a separator only when a tag follows it directly; and whitespace, newlines and semicolons may separate segments. `parseIStringLiteral` requires the whole text to be one literal. `readIStringLiteral(source, offset)` reads one literal inside larger text and reports the span of every segment's string and tag. Both throw `IStringLiteralError` with the offset of the problem.
 
-The package is an ES module with TypeScript declarations, tested on Node 24 with TypeScript's `NodeNext` module resolution. Version 0.2.0 is a preview: the API may change before 1.0.
+The package is an ES module with TypeScript declarations, tested on Node 24 with TypeScript's `NodeNext` module resolution. Version 0.2.1 is a preview: the API may change before 1.0.

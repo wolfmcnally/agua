@@ -153,3 +153,47 @@ describe("JSON keys", () => {
     );
   });
 });
+
+describe("constructor invariants and deterministic serialization", () => {
+  it("refuses empty variants, null inputs, and non-string values consistently", () => {
+    assert.throws(
+      () => new IString({ variants: {} }),
+      /IString must have at least one locale variant/,
+    );
+    assert.throws(
+      () => new IString(new Map()),
+      /IString must have at least one locale variant/,
+    );
+    assert.throws(
+      () => new IString([]),
+      /IString must have at least one locale variant/,
+    );
+    assert.throws(
+      () => new IString(null as unknown as string),
+      /Invalid variants input for IString/,
+    );
+    assert.throws(
+      () =>
+        new IString({ variants: null as unknown as Record<string, string> }),
+      /Invalid variants input for IString/,
+    );
+    assert.throws(
+      () =>
+        new IString({
+          variants: { "en-US": 42 as unknown as string },
+        }),
+      /Variant value must be a string/,
+    );
+    assert.throws(
+      () => new IString(new Map([["en-US", 42 as unknown as string]])),
+      /Variant value must be a string/,
+    );
+  });
+
+  it("orders non-default locales deterministically by ASCII code point", () => {
+    const value = new IString({
+      variants: { "de-DE": "B", ch: "A", "en-US": "Default" },
+    });
+    assert.equal(value.toString(), '"Default"~en-US "A"~ch "B"~de-DE');
+  });
+});

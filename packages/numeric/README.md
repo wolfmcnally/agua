@@ -32,4 +32,4 @@ The public entry exports 14 Zod schemas, 17 functions, `NUMERIC_EPSILON`, and th
 | `toHexFloat`   | NaN is rejected by the integer-conversion error.                                                    |
 | `linspace`     | Zero and negative counts return an empty array; fractional counts use Array.from length truncation. |
 
-The package is an ES module with TypeScript declarations, tested on Node 24 with TypeScript's `NodeNext` module resolution. Version 0.2.0 is a preview: the API may change before 1.0.
+The package is an ES module with TypeScript declarations, tested on Node 24 with TypeScript's `NodeNext` module resolution. Version 0.2.1 is a preview: the API may change before 1.0.

@@ -33,4 +33,4 @@ The package entry point also exports the basic and adaptive named constants and 
 
 Runtime imports use `@wolfmcnally/numeric` (a peer dependency) and Zod 4.1.5. `fromHsl` takes its hue as a plain number of turns: any finite number is wrapped modulo 1 (2 → 0, 1.25 → 0.25, −0.25 → 0.75), a value already in [0, 1) is used unchanged, and NaN or an infinity throws a `RangeError`. There is no DOM dependency.
 
-The package is an ES module with TypeScript declarations, tested on Node 24 with TypeScript's `NodeNext` module resolution. Version 0.2.0 is a preview: the API may change before 1.0.
+The package is an ES module with TypeScript declarations, tested on Node 24 with TypeScript's `NodeNext` module resolution. Version 0.2.1 is a preview: the API may change before 1.0.

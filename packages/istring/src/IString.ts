@@ -32,11 +32,20 @@ function canonicalVariants(
 ): Map<LocaleTag, string> {
   const variants = new Map<LocaleTag, string>();
   for (const [tag, value] of entries) {
+    if (typeof tag !== "string") {
+      throw new Error("LocaleId must be a string");
+    }
+    if (typeof value !== "string") {
+      throw new Error("Variant value must be a string");
+    }
     const canonical = canonicalLocaleTag(tag);
     if (variants.has(canonical)) {
       throw new Error(`Duplicate locale variant: ${canonical}`);
     }
     variants.set(canonical, value);
+  }
+  if (variants.size === 0) {
+    throw new Error("IString must have at least one locale variant");
   }
   return variants;
 }
@@ -87,9 +96,11 @@ export class IString {
 
     if (
       typeof variants === "object" &&
+      variants !== null &&
       !Array.isArray(variants) &&
       "variants" in variants &&
       typeof variants.variants === "object" &&
+      variants.variants !== null &&
       !Array.isArray(variants.variants)
     ) {
       this._variants = canonicalVariants(Object.entries(variants.variants));
@@ -104,27 +115,14 @@ export class IString {
       }
 
       if (variants instanceof Map) {
-        if (variants.size === 0) {
-          throw new Error("IString must have at least one locale variant");
-        }
         this._variants = canonicalVariants(variants);
         this._description = description;
       } else if (Array.isArray(variants)) {
-        if (variants.length === 0) {
-          throw new Error("IString must have at least one locale variant");
-        }
         for (const entry of variants) {
           if (!Array.isArray(entry) || entry.length !== 2) {
             throw new Error(
               "Each variant tuple must be a [LocaleId, string] pair",
             );
-          }
-          const [locale, value] = entry;
-          if (typeof locale !== "string") {
-            throw new Error("LocaleId must be a string");
-          }
-          if (typeof value !== "string") {
-            throw new Error("Variant value must be a string");
           }
         }
         this._variants = canonicalVariants(variants);
@@ -231,11 +229,11 @@ export class IString {
       const only = this._variants.get(DEFAULT_LOCALE_TAG);
       return JSON.stringify(only);
     }
-    // Order: default locale first (if present), then remaining locales alpha by locale id
+    // Order: default locale first (if present), then remaining locales by code point
     const defEntry = this._variants.get(DEFAULT_LOCALE_TAG);
     const rest = Array.from(this._variants.entries())
       .filter(([loc]) => loc !== DEFAULT_LOCALE_TAG)
-      .sort((a, b) => a[0].localeCompare(b[0]));
+      .sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
     const ordered =
       defEntry !== undefined ? [[DEFAULT_LOCALE_TAG, defEntry], ...rest] : rest;
     const parts = ordered.map(([loc, str]) => {
